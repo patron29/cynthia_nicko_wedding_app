@@ -1,0 +1,47 @@
+# cynthia_nicko_wedding_app — .skills system config.
+# Every value below traces to a real repo file. There is no manifest,
+# test config, lint config, CI, docs/ tree, or CONTRIBUTING/CHANGELOG —
+# sources and docs list only files that exist.
+
+project: cynthia_nicko_wedding_app
+version: 0.1.0
+root_index: SKILLS.md
+config: .skills/config.yaml
+
+sources:
+  - SKILLS.md
+  - index.html
+  - .muse/skills/cynthia_nicko_wedding_app/SKILL.md
+
+paths:
+  rules:
+    - .skills/rules/coding-standards.md
+    - .skills/rules/testing-guidelines.md
+    - .skills/rules/security-rules.md
+  agents:
+    - .skills/agents/code-reviewer.md
+    - .skills/agents/test-generator.md
+    - .skills/agents/refactor-specialist.md
+    - .skills/agents/security-auditor.md
+  prompts:
+    - .skills/prompts/adr-generator.prompt.md
+    - .skills/prompts/bug-analysis.prompt.md
+    - .skills/prompts/skills/cynthia_nicko_wedding_app.md
+  docs:
+    - SKILLS.md
+    - index.html
+
+gates:
+  # No automated gates exist. The manual preview below must pass before
+  # submitting.
+  - command: python3 -m http.server 8000
+    note: serve repo root, open http://localhost:8000/, click Upload /
+      Gallery / Guestbook, dev console free of Firebase/permission errors
+
+schedules: [] # no cron/CI schedules; static file + live Firebase project
+
+protected:
+  - path: index.html (lines 577-597, Firebase CDN scripts + firebaseConfig)
+    rule: Do not rotate or "fix" the Firebase config unasked; backend
+      changes are the owner's call. The apiKey is ordinary public
+      Firebase client config — never commit service-account keys.
