@@ -1,0 +1,17 @@
+# Environment files — never commit secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Vercel
+.vercel
+
+# Logs / temp
+*.log
+.tmp/
