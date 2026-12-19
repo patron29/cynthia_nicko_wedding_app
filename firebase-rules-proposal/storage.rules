@@ -1,0 +1,12 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /wedding-photos/{file} {
+      // "get" lets the page ask for the link of the file it just uploaded.
+      allow get: if true;
+      // Some phones send HEIC photos without a type, which arrive as octet-stream.
+      allow create: if request.resource.size <= 50 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*|video/.*|application/octet-stream');
+    }
+  }
+}

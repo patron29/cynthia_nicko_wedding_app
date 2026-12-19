@@ -475,9 +475,9 @@
                 <div class="upload-subtext">Photos & Videos (up to 50MB each)</div>
             </div>
             
-            <input type="file" id="fileInput" multiple accept="image/*,video/*">
+            <input type="file" id="fileInput" aria-label="Photos and videos to upload" multiple accept="image/*,video/*">
             
-            <input type="text" class="input-field" id="uploaderName" placeholder="Your name (optional)">
+            <input type="text" class="input-field" id="uploaderName" aria-label="Your name (optional)" placeholder="Your name (optional)">
             
             <div class="file-list" id="fileList"></div>
             
@@ -538,8 +538,8 @@
         <div id="messages" class="tab-content">
             <h2 style="text-align: center; margin-bottom: 30px; color: #333;">Leave Us a Message</h2>
             
-            <input type="text" class="input-field" id="messageName" placeholder="Your name">
-            <textarea class="input-field" id="messageText" placeholder="Write your message to the happy couple..."></textarea>
+            <input type="text" class="input-field" id="messageName" aria-label="Your name" placeholder="Your name">
+            <textarea class="input-field" id="messageText" aria-label="Your message" placeholder="Write your message to the happy couple..."></textarea>
             <button class="btn" onclick="sendMessage()">💌 Send Message</button>
             
             <div class="alert success" id="messageSuccess">
@@ -701,9 +701,10 @@
             const timestamp = new Date().getTime();
             
             try {
-                for (const file of selectedFiles) {
+                for (const [index, file] of selectedFiles.entries()) {
                     // Upload file to storage
-                    const fileName = `${timestamp}_${uploaderName}_${file.name}`;
+                    // The index keeps two files with the same name from overwriting each other
+                    const fileName = `${timestamp}_${index}_${uploaderName}_${file.name}`.replaceAll('/', '-');
                     const storageRef = storage.ref(`wedding-photos/${fileName}`);
                     
                     const snapshot = await storageRef.put(file);
@@ -790,23 +791,12 @@
                 galleryItem.className = 'gallery-item';
                 galleryItem.onclick = () => openModal(index);
                 
-                if (item.type === 'photo') {
-                    galleryItem.innerHTML = `
-                        <img src="${item.downloadURL}" alt="${item.fileName}">
-                        <div class="gallery-item-info">
-                            <div class="gallery-item-name">${item.uploaderName}</div>
-                            <div class="gallery-item-date">${formatDate(item.timestamp)}</div>
-                        </div>
-                    `;
-                } else {
-                    galleryItem.innerHTML = `
-                        <video src="${item.downloadURL}">Your browser doesn't support video</video>
-                        <div class="gallery-item-info">
-                            <div class="gallery-item-name">🎥 ${item.uploaderName}</div>
-                            <div class="gallery-item-date">${formatDate(item.timestamp)}</div>
-                        </div>
-                    `;
-                }
+                const info = textElement('gallery-item-info', '');
+                info.append(
+                    textElement('gallery-item-name', (item.type === 'photo' ? '' : '🎥 ') + item.uploaderName),
+                    textElement('gallery-item-date', formatDate(item.timestamp))
+                );
+                galleryItem.append(mediaElement(item), info);
                 
                 grid.appendChild(galleryItem);
             });
@@ -853,17 +843,20 @@
             currentModalIndex = index;
             const item = itemsToShow[index];
             
-            if (item.type === 'photo') {
-                content.innerHTML = `<img src="${item.downloadURL}" alt="${item.fileName}">`;
-            } else {
-                content.innerHTML = `<video src="${item.downloadURL}" controls autoplay>Your browser doesn't support video</video>`;
+            const media = mediaElement(item);
+            if (item.type !== 'photo') {
+                media.controls = true;
+                media.autoplay = true;
             }
+            content.replaceChildren(media);
             
             modal.style.display = 'block';
         }
         
         function closeModal() {
             document.getElementById('mediaModal').style.display = 'none';
+            // Stops a video that is still playing
+            document.getElementById('modalContent').replaceChildren();
         }
         
         function navigateModal(direction) {
@@ -946,11 +939,11 @@
                     const data = doc.data();
                     const messageCard = document.createElement('div');
                     messageCard.className = 'message-card';
-                    messageCard.innerHTML = `
-                        <div class="message-author">${data.name}</div>
-                        <div class="message-text">${data.message}</div>
-                        <div class="message-date">${formatDate(data.timestamp)}</div>
-                    `;
+                    messageCard.append(
+                        textElement('message-author', data.name),
+                        textElement('message-text', data.message),
+                        textElement('message-date', formatDate(data.timestamp))
+                    );
                     messagesList.appendChild(messageCard);
                 });
                 
@@ -961,6 +954,29 @@
         }
         
         // Utility Functions
+        // Names, messages and file names come from guests: always add them as
+        // text or properties, never through innerHTML.
+        function textElement(className, text) {
+            const element = document.createElement('div');
+            element.className = className;
+            element.textContent = text ?? '';
+            return element;
+        }
+        
+        function mediaElement(item) {
+            if (item.type === 'photo') {
+                const img = document.createElement('img');
+                img.loading = 'lazy';
+                img.alt = item.fileName ?? '';
+                img.src = item.downloadURL;
+                return img;
+            }
+            const video = document.createElement('video');
+            video.textContent = "Your browser doesn't support video";
+            video.src = item.downloadURL;
+            return video;
+        }
+        
         function formatDate(timestamp) {
             if (!timestamp) return '';
             const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);

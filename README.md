@@ -33,7 +33,8 @@ That config is the public Firebase web config — it identifies the
 Firebase project and is safe to serve to browsers by design. It is not
 a private server secret. Real access control lives in the Firebase
 console under Firestore Rules and Storage Rules for the
-`cynthia-nicko-wedding` project; keep those rules restrictive.
+`cynthia-nicko-wedding` project; keep those rules restrictive. A
+proposal is in `firebase-rules-proposal/`; it is not active.
 
 No `.env` file is read by the app. `.env` files are gitignored; see
 `.env.example` for the note above. Do not commit server secrets here.
