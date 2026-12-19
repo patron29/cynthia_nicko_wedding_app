@@ -1,77 +1,95 @@
-# SKILLS.md — cynthia_nicko_wedding_app skills system index
+# Wedding Photos & Messages
 
-Single-page guest photo-share app for Cynthia & Nicko's wedding (August 29, 2025): guests upload photos/videos, browse a shared gallery, and leave guestbook messages. One self-contained `index.html` (990 lines) backed by the live Firebase project `cynthia-nicko-wedding`.
-Start here, then read the rules in `.skills/rules/` before editing.
-Think of this file as the table of contents: the entry point to
-everything an agent needs for this repo.
+One web page where wedding guests share photos and videos and leave guestbook
+messages. It is a single `index.html` with plain JavaScript, backed by
+Firebase Storage and Firestore. GitHub Pages publishes `main`, so merging is
+releasing; a second copy is on Vercel (see the README). Open questions go to the repository owner.
 
-## What `.skills/` holds
+**The page uses the real guest data even when run locally.** Read TG-20 before
+opening it.
 
-- [`.skills/config.yaml`](.skills/config.yaml) — system config: project and
-  version, inventory of rules/agents/prompts paths, pre-submit gates,
-  schedules, and protected paths.
-- [`.skills/rules/`](.skills/rules) — always-on working rules (see below).
-- [`.skills/agents/`](.skills/agents) — task agents:
-  - [code-reviewer](.skills/agents/code-reviewer.md) — review gate
-  - [test-generator](.skills/agents/test-generator.md) — test author
-  - [refactor-specialist](.skills/agents/refactor-specialist.md) — safe refactors
-  - [security-auditor](.skills/agents/security-auditor.md) — security checklist audit
-- [`.skills/prompts/`](.skills/prompts) — reusable prompts:
-  - [adr-generator](.skills/prompts/adr-generator.prompt.md) — draft a new ADR
-  - [bug-analysis](.skills/prompts/bug-analysis.prompt.md) — diagnose a bug
-  - [cynthia_nicko_wedding_app](.skills/prompts/skills/cynthia_nicko_wedding_app.md) — project-level skill playbook
+This file is the entry point for AI coding assistants: the table of
+contents for everything needed to work in this repository. It links; the
+detail lives in the files it points to. Read it first, every session.
 
-## How rules, agents, and prompts are used
+## At the start of every session
 
-- **Rules** apply to every change: follow
-  [coding-standards](.skills/rules/coding-standards.md),
-  [testing-guidelines](.skills/rules/testing-guidelines.md), and
-  [security-rules](.skills/rules/security-rules.md) before editing, and
-  re-check the protected paths in `.skills/config.yaml` before submitting.
-- **Agents** are picked per task: an upload/gallery/guestbook change gets code-reviewer
-  plus security-auditor; new behavior gets test-generator; cleanup gets
-  refactor-specialist. Open the agent file, follow its checklist, and
-  report in its output format.
-- **Prompts** are copy-in starters for recurring jobs: fill the variables
-  at the top of the prompt file, then run its steps in order.
+1. Read [agent conduct](.skills/rules/agent-conduct.md), unless it is
+   already loaded, and the rule files below that cover your change before
+   you make it.
+2. Before editing a file, check `protected` in
+   [.skills/config.yaml](.skills/config.yaml).
+3. If this work was started in an earlier session, find its handoff in
+   [docs/runbooks/handoffs/](docs/runbooks/handoffs/README.md) and use the
+   [session-resume](.skills/prompts/session-resume.prompt.md) prompt.
 
-## Exact commands
-
-There is no package.json, no build step, and no test or lint command in
-this repo. Local preview only (needs internet: Firebase CDN SDKs plus the
-live Firebase project):
+## Commands
 
 ```bash
-cd /Users/npatron/projects/cynthia_nicko_wedding_app
+# Run the project locally
 python3 -m http.server 8000
-# open http://localhost:8000/ and click Upload / Gallery / Guestbook
+
+# Gate: it must pass before a change is called done
+python3 .skills/scripts/validate.py
 ```
 
-Before submitting any change, preview all three tabs in a browser and
-watch the dev console for Firebase/permission errors — that manual check
-is the only verification gate this repo has.
+There is no install, build, test or lint command. The gate checks these
+instructions, not the site: look at the pages as TG-19 says.
 
-## Links
+Run and report the gates with the
+[verify-change](.skills/prompts/skills/verify-change/SKILL.md) skill. The
+same commands are defined under `commands` and `gates` in
+[.skills/config.yaml](.skills/config.yaml).
 
-Rules:
+## Rules: always in force
 
-- [coding-standards](.skills/rules/coding-standards.md)
-- [testing-guidelines](.skills/rules/testing-guidelines.md)
-- [security-rules](.skills/rules/security-rules.md)
+| Rules | Ids | Covers |
+|-------|-----|--------|
+| [Agent conduct](.skills/rules/agent-conduct.md) | `AC` | How an assistant works here: grounding, scope, approvals, honest reporting |
+| [Coding standards](.skills/rules/coding-standards.md) | `CS` | Style, naming, structure, and this project's conventions |
+| [Testing guidelines](.skills/rules/testing-guidelines.md) | `TG` | What a change must prove, and how tests are written |
+| [Security rules](.skills/rules/security-rules.md) | `SEC` | Secrets, input, access control, and this project's controls |
+| [Documentation rules](.skills/rules/documentation.md) | `DOC` | What gets written down, where, and how it stays true |
 
-Agents and prompts:
+## Agents: specialist roles
 
-- [code-reviewer](.skills/agents/code-reviewer.md)
-- [test-generator](.skills/agents/test-generator.md)
-- [refactor-specialist](.skills/agents/refactor-specialist.md)
-- [security-auditor](.skills/agents/security-auditor.md)
-- [adr-generator](.skills/prompts/adr-generator.prompt.md)
-- [bug-analysis](.skills/prompts/bug-analysis.prompt.md)
-- [cynthia_nicko_wedding_app project skill](.skills/prompts/skills/cynthia_nicko_wedding_app.md)
+Run one in a fresh session, or as a subagent, and give it the work rather
+than your opinion of the work.
 
-Repo docs:
+| Agent | Use it to |
+|-------|-----------|
+| [code-reviewer](.skills/agents/code-reviewer.md) | Review a diff before it is submitted |
+| [security-auditor](.skills/agents/security-auditor.md) | Look for vulnerabilities, leaked secrets and risky dependencies |
 
-- [SKILLS.md](SKILLS.md) — this index, read first
-- [index.html](index.html) — the entire app (990 lines)
-- `.muse/skills/cynthia_nicko_wedding_app/SKILL.md` — agent working playbook
-  (prime source; read alongside this index)
+## Prompts: task starters
+
+| Prompt | Use it to |
+|--------|-----------|
+| [bug-analysis](.skills/prompts/bug-analysis.prompt.md) | Find the cause of a failure and fix it with a test |
+| [adr-generator](.skills/prompts/adr-generator.prompt.md) | Record a significant decision |
+| [session-handoff](.skills/prompts/session-handoff.prompt.md) | Write down where unfinished work stands |
+| [session-resume](.skills/prompts/session-resume.prompt.md) | Continue from a handoff |
+
+## Skills: procedures loaded when needed
+
+| Skill | Use it when |
+|-------|-------------|
+| [verify-change](.skills/prompts/skills/verify-change/SKILL.md) | Finishing any change |
+| [skill-authoring](.skills/prompts/skills/skill-authoring/SKILL.md) | Adding or changing a rule, agent, prompt or skill |
+
+## Documents
+
+| Read | For |
+|------|-----|
+| [README.md](README.md) | What the project is and how to run it |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to propose and submit a change |
+| [CHANGELOG.md](CHANGELOG.md) | What changed, release by release |
+| [firebase-rules-proposal/](firebase-rules-proposal/README.md) | Proposed access rules, and the steps for the owner |
+| [docs/adr/](docs/adr/README.md) | Why significant decisions were made |
+| [docs/runbooks/handoffs/](docs/runbooks/handoffs/README.md) | Where unfinished work stands |
+
+## Keeping this system working
+
+How the pieces fit, how to add to them, and what each validator check means
+is in [.skills/README.md](.skills/README.md). After changing anything under
+`.skills/`, run `python3 .skills/scripts/sync.py` and then the validator.

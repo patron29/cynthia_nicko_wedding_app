@@ -20,7 +20,9 @@ python3 -m http.server 8000
 ```
 
 Then open http://localhost:8000 in your browser. The app loads
-`index.html` and connects to Firebase from the client.
+`index.html` and connects to Firebase from the client. That is the real
+project: the gallery and guestbook show real guest data, and anything you send
+is saved there.
 
 No install or build command is needed: `index.html` is the production
 artifact as-is.
@@ -42,13 +44,15 @@ No `.env` file is read by the app. `.env` files are gitignored; see
 ## Deploy
 
 This is a static site: deploy the repo root (containing `index.html`)
-to any static host (for example GitHub Pages, Netlify, Vercel static, or
-Firebase Hosting) with no build command and the repo root as the publish
-directory. Pushing `main` is the release for hosts connected to this
-repository; this repo has no `.vercel/project.json`, so no Vercel linkage
-is claimed here.
+with no build command. GitHub Pages publishes `main` at
+https://patron29.github.io/cynthia_nicko_wedding_app/, so merging to `main`
+is the release. A second copy is on Vercel at
+https://cynthia-nicko-wedding-app.vercel.app; check both after a release.
 
 ## Checks
+
+AI coding assistants start at [SKILLS.md](SKILLS.md); changes follow
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 There is no test or lint command configured in this repo. Production
 verification is: the static serve above returns `index.html` with
