@@ -15,3 +15,10 @@ Thumbs.db
 # Logs / temp
 *.log
 .tmp/
+
+# Assistant settings that belong to one machine
+.claude/settings.local.json
+
+# Python caches left by the validator
+__pycache__/
+*.pyc

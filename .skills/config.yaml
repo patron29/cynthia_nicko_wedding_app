@@ -1,47 +1,145 @@
-# cynthia_nicko_wedding_app — .skills system config.
-# Every value below traces to a real repo file. There is no manifest,
-# test config, lint config, CI, docs/ tree, or CONTRIBUTING/CHANGELOG —
-# sources and docs list only files that exist.
+# .skills/config.yaml — workspace, API and model configuration, and the index
+# of everything the agent system contains.
+#
+# Checked by: python3 .skills/scripts/validate.py
+# Format: a plain subset of YAML (see .skills/README.md, "The config file").
+# Quote any value that contains ": ", starts with a symbol, or looks like a
+# date, a time or yes/no.
 
-project: cynthia_nicko_wedding_app
-version: 0.1.0
-root_index: SKILLS.md
-config: .skills/config.yaml
+schema_version: 2
 
-sources:
-  - SKILLS.md
-  - index.html
-  - .muse/skills/cynthia_nicko_wedding_app/SKILL.md
+# --- The scaffold itself -----------------------------------------------------
+scaffold:
+  name: agentic-scaffold
+  version: 2.2.0
+  # template: this is the scaffold, waiting to be installed into a project.
+  # adopted:  this is a real project. No placeholder or example may remain.
+  mode: adopted
+  adopted_on: "2026-12-19"
+  adopted_from_version: "2.2.0"
 
-paths:
+# --- Workspace ---------------------------------------------------------------
+workspace:
+  name: "Wedding Photos & Messages"
+  slug: "cynthia_nicko_wedding_app"
+  description: "One web page where wedding guests share photos and videos and leave guestbook messages"
+  stack: "a single index.html with plain JavaScript, Firebase Storage and Firestore"
+  owner: "the repository owner"
+  default_branch: main
+  # The one file every assistant reads first.
+  entry_point: SKILLS.md
+  source_dirs: ["."]
+  test_dirs: []
+
+# --- Assistants --------------------------------------------------------------
+# Each assistant reads its own adapter file, which sends it to the entry
+# point. Skills and agents are copied from .skills/ into the folders named
+# here, which that assistant searches: run python3 .skills/scripts/sync.py after editing one.
+# Set enabled to false for an assistant the project does not use, then delete
+# its adapter file and copied folders.
+assistants:
+  claude:
+    enabled: true
+    adapter: CLAUDE.md
+    skills_dir: .claude/skills
+    agents_dir: .claude/agents
+  gemini:
+    enabled: true
+    adapter: GEMINI.md
+  agents_md:
+    enabled: true
+    adapter: AGENTS.md
+
+# --- API ---------------------------------------------------------------------
+# NAMES of the environment variables that hold credentials. Never values.
+# Every name here must also appear in .env.example with an empty value.
+api:
+  credential_env_vars: []
+
+# --- Models ------------------------------------------------------------------
+# Which model to use for which kind of work. Leave a role empty to use the
+# assistant's own default. Pin an exact model id only when a task needs
+# repeatable behaviour, and note the date you checked the id still exists.
+models:
+  default: ""
+  # A review is worth more from a different model than the one that wrote
+  # the change.
+  review: ""
+  # Bulk, low-risk work such as searches and mechanical edits.
+  fast: ""
+
+# --- Registry ----------------------------------------------------------------
+# Everything listed here must exist, and every rule, agent, prompt and skill
+# on disk must be listed here and linked from the entry point.
+registry:
   rules:
-    - .skills/rules/coding-standards.md
-    - .skills/rules/testing-guidelines.md
-    - .skills/rules/security-rules.md
+    - path: .skills/rules/agent-conduct.md
+      prefix: AC
+    - path: .skills/rules/coding-standards.md
+      prefix: CS
+    - path: .skills/rules/testing-guidelines.md
+      prefix: TG
+    - path: .skills/rules/security-rules.md
+      prefix: SEC
+    - path: .skills/rules/documentation.md
+      prefix: DOC
   agents:
     - .skills/agents/code-reviewer.md
-    - .skills/agents/test-generator.md
-    - .skills/agents/refactor-specialist.md
     - .skills/agents/security-auditor.md
   prompts:
     - .skills/prompts/adr-generator.prompt.md
     - .skills/prompts/bug-analysis.prompt.md
-    - .skills/prompts/skills/cynthia_nicko_wedding_app.md
+    - .skills/prompts/session-handoff.prompt.md
+    - .skills/prompts/session-resume.prompt.md
+  skills:
+    - .skills/prompts/skills/skill-authoring
+    - .skills/prompts/skills/verify-change
   docs:
-    - SKILLS.md
-    - index.html
+    - README.md
+    - CONTRIBUTING.md
+    - CHANGELOG.md
+    - docs/adr/README.md
+    - docs/adr/template.md
+    - docs/runbooks/handoffs/README.md
+    - docs/runbooks/handoffs/template.md
 
+# --- Commands ----------------------------------------------------------------
+# The exact command lines. SKILLS.md must show each gate command exactly as
+# written here. Use "" for a command the project does not have.
+commands:
+  install: ""
+  dev: "python3 -m http.server 8000"
+  test: ""
+  lint: ""
+  build: ""
+  skills: python3 .skills/scripts/validate.py
+
+# Every gate must pass before a change is submitted. Each names a command above.
 gates:
-  # No automated gates exist. The manual preview below must pass before
-  # submitting.
-  - command: python3 -m http.server 8000
-    note: serve repo root, open http://localhost:8000/, click Upload /
-      Gallery / Guestbook, dev console free of Firebase/permission errors
+  - skills
 
-schedules: [] # no cron/CI schedules; static file + live Firebase project
-
+# --- Protected paths ---------------------------------------------------------
+# Files an agent must not change without the stated condition. Check this list
+# before every edit (rule AC-03).
 protected:
-  - path: index.html (lines 577-597, Firebase CDN scripts + firebaseConfig)
-    rule: Do not rotate or "fix" the Firebase config unasked; backend
-      changes are the owner's call. The apiKey is ordinary public
-      Firebase client config — never commit service-account keys.
+  - path: .env.example
+    rule: Names only. Add a variable's NAME with an empty value; never a real value.
+  - path: docs/adr/0001-record-architecture-decisions.md
+    rule: Accepted decision records are never edited. Write a new record that supersedes it.
+  - path: index.html
+    rule: Reads and writes guests' photos and messages, and merging publishes it. Change only for the task, tried with a fake Firebase (TG-20), with the owner's review.
+  - path: firebase-rules-proposal/
+    rule: A proposal, not active. Change only together with what index.html saves, and with the owner's review. Never publish it to Firebase yourself.
+
+# --- Validation --------------------------------------------------------------
+validation:
+  # Longest each kind of file may be, in lines. The entry point is read at the
+  # start of every session, so it stays short and links out.
+  max_lines:
+    entry_point: 150
+    rule: 100
+    agent: 120
+    prompt: 100
+    skill: 200
+  # keep-a-changelog, or none if releases are recorded another way.
+  changelog: keep-a-changelog
