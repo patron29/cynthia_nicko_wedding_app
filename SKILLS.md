@@ -3,7 +3,7 @@
 One web page where wedding guests share photos and videos and leave guestbook
 messages. It is a single `index.html` with plain JavaScript, backed by
 Firebase Storage and Firestore. GitHub Pages publishes `main`, so merging is
-releasing. Open questions go to the repository owner.
+releasing; a second copy is on Vercel (see the README). Open questions go to the repository owner.
 
 **The page uses the real guest data even when run locally.** Read TG-20 before
 opening it.

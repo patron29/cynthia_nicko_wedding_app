@@ -46,7 +46,8 @@ No `.env` file is read by the app. `.env` files are gitignored; see
 This is a static site: deploy the repo root (containing `index.html`)
 with no build command. GitHub Pages publishes `main` at
 https://patron29.github.io/cynthia_nicko_wedding_app/, so merging to `main`
-is the release.
+is the release. A second copy is on Vercel at
+https://cynthia-nicko-wedding-app.vercel.app; check both after a release.
 
 ## Checks
 
