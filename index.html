@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap">
     <style>
+        /* Hallmark v2.0.0: the wedding site's serif, one mustard block for the one thing to do. */
         /* Same headline type as the wedding website. Mustard marks what you can do. */
         :root {
             --ink: #2a211c;
@@ -15,6 +16,10 @@
             --line: #d9d1ca;
             --mustard: #e5a84f;
             --bad: #a3271c;
+            --paper: #ffffff;
+            --night: #16110e;
+            --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+            --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
         }
         
         * {
@@ -23,16 +28,18 @@
             box-sizing: border-box;
         }
         
+        html, body { overflow-x: clip; }
+        
         body {
-            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            font-family: var(--sans);
             font-size: 17px;
             line-height: 1.5;
             color: var(--ink);
-            background: #fff;
+            background: var(--paper);
         }
         
         h1, h2, h3 {
-            font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+            font-family: var(--serif);
             font-weight: 600;
             line-height: 1;
             text-wrap: balance;
@@ -62,7 +69,7 @@
             z-index: 1;
             display: flex;
             justify-content: center;
-            background: #fff;
+            background: var(--paper);
             border-bottom: 1px solid var(--line);
         }
         
@@ -113,7 +120,7 @@
         }
         
         .upload-text {
-            font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+            font-family: var(--serif);
             font-size: 36px;
             font-weight: 600;
             line-height: 1.05;
@@ -131,7 +138,7 @@
             margin-bottom: 20px;
             border: 1px solid var(--muted);
             border-radius: 0;
-            background: #fff;
+            background: var(--paper);
             color: inherit;
             font: inherit;
         }
@@ -144,7 +151,7 @@
             padding: 8px 24px;
             border: none;
             background: var(--ink);
-            color: #fff;
+            color: var(--paper);
             font-size: 18px;
             font-weight: 600;
         }
@@ -194,10 +201,10 @@
             min-height: 46px;
             padding: 0 18px;
             border: 1px solid var(--ink);
-            background: #fff;
+            background: var(--paper);
         }
         
-        .filter-btn.active { background: var(--ink); color: #fff; }
+        .filter-btn.active { background: var(--ink); color: var(--paper); }
         .refresh-btn { padding: 0 8px; }
         
         .gallery-grid {
@@ -231,7 +238,7 @@
         .message-card { padding: 24px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
         
         .message-text {
-            font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+            font-family: var(--serif);
             font-size: 26px;
             font-weight: 500;
             line-height: 1.25;
@@ -249,12 +256,12 @@
             max-width: none;
             max-height: none;
             border: none;
-            background: #16110e;
-            color: #fff;
+            background: var(--night);
+            color: var(--paper);
         }
         
         .modal[open] { display: grid; grid-template-rows: 1fr auto; }
-        .modal :focus-visible { outline-color: #fff; outline-offset: -4px; }
+        .modal :focus-visible { outline-color: var(--paper); outline-offset: -4px; }
         
         .modal-content { min-height: 0; display: grid; place-items: center; }
         
