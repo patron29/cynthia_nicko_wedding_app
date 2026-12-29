@@ -15,3 +15,11 @@ Changed, Deprecated, Removed, Fixed or Security.
   entry point for AI coding assistants, the rules, agents, prompts and
   skills under `.skills/`, the `docs/` tree, adapters for each assistant,
   and a validator that checks the whole system is consistent.
+
+### Changed
+
+- Colours and fonts are named in one place. The page looks the same.
+- New look that matches the wedding website. The buttons are now "Add photos",
+  "Gallery" and "Guestbook", photos open full screen, and everything works
+  with a keyboard. What is saved has not changed.
+- While uploading, the button says which file it is on.
